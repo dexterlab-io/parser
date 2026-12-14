@@ -5,6 +5,85 @@ This file documents all notable changes introduced in public releases of DexterL
 Entries are listed from newest to oldest.
 
 ---
+## [1.3.0] – 2026-12-12
+
+### Added
+
+- Complete AXI-FULL to AHB-FULL Bridge
+- Full AWREGION support in AXI-FULL
+- Full ARREGION support in AXI-FULL
+- Dedicated bridge validation environment
+- Dedicated bridge documentation
+- Beat-level address and error reporting for AHB converters
+
+### Changed
+
+- Refactored AHB-FULL internal architecture
+- Refactored AHB-LITE internal architecture
+- Implemented explicit separation between:
+  - Address Phase
+  - Data Phase
+- Introduced dedicated AHB internal processes:
+  - cmd_latch_proc
+  - addr_phase_proc
+  - data_phase_proc
+  - rd_capture_proc
+- Improved AHB pipeline modeling
+- Updated AHB-LITE implementation to match AHB-FULL architecture
+- Simplified AHB-LITE slave burst handling
+- Unified internal architecture across all parser backends
+- Updated documentation across all supported bus converters
+
+### Fixed
+
+- Missing AXI REGION propagation in AXI-FULL
+- Incorrect AHB address/data phase coupling
+- Incorrect AHB multi-beat pipeline behavior
+- Incorrect AHB timeout address reporting
+- Incorrect AHB error address reporting
+- Incorrect AHB beat reporting during timeout conditions
+- Incorrect HTRANS generation during final burst cycles
+- Unsupported WRAP lengths were previously accepted
+- Improved burst validation consistency across AHB converters
+
+### Validation
+
+Successfully validated through complete regression suites:
+
+- Parser tests
+- Base tests
+- FIFO tests
+- Burst tests
+- Wrap tests
+- Fill tests
+- Poll tests
+- Dump tests
+- AXI tests
+- AHB tests
+- Bridge tests
+- Timeout tests
+- Error-injection tests
+
+Regression summary:
+
+```text
+TOTAL EXEC ERRORS = 0
+TOTAL ERRORS      = 0
+SIMULATION RESULT = OK
+```
+
+### Notes
+
+This release introduces the first public version of the AXI-FULL to AHB-FULL Bridge.
+
+Development of the bridge revealed multiple protocol-compliance improvements that were subsequently applied across the entire parser ecosystem.
+
+AHB-FULL and AHB-LITE were redesigned to correctly model native AHB address and data phase pipelining.
+
+AXI-FULL now includes complete REGION support.
+
+This release establishes the new architectural baseline for future DexterLab parser and bridge developments.
+---
 
 ## [1.1.0] – 2026-11-16
 

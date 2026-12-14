@@ -10,6 +10,7 @@ The documentation covers:
 - Error handling
 - Arbitration
 - Backend implementations
+- Bus bridges
 - Memory models
 - Simulation environments
 - Hardware master integration
@@ -259,6 +260,8 @@ Features:
 - Wrap support
 - Timeout handling
 - WSTRB support
+- AWREGION support
+- ARREGION support
 - Full AXI transaction model
 
 ---
@@ -284,6 +287,7 @@ Features:
 
 - HBURST support
 - Multi-beat transfers
+- Native AHB address/data phase pipelining
 - Wait-state handling
 - Wrap support
 - Timeout management
@@ -298,6 +302,7 @@ Features:
 
 - Internal burst sequencing
 - Wrap address generation
+- Native AHB address/data phase pipelining
 - Standard AHB-Lite signaling
 - Timeout management
 
@@ -331,6 +336,23 @@ Topics:
 - Protocol independence
 - Execution model
 - Error propagation
+
+---
+## AXI-FULL to AHB-FULL Bridge
+
+### `bridge_axi_full_ahb_full.md`
+
+Documentation for the AXI-FULL to AHB-FULL bridge.
+
+Topics:
+
+- Bridge architecture
+- AXI to AHB transaction translation
+- Burst handling
+- Timeout handling
+- Error propagation
+- Protocol validation
+- Verification methodology
 
 ---
 
@@ -603,12 +625,13 @@ The `docs/` directory provides complete documentation for:
 - Arbitration
 - Hardware masters
 - Backend implementations
+- Bus bridges
 - Memory models
 - Simulation environments
 - TileLink integration
 - Verification infrastructure
 
-The documentation reflects the DexterLab v1.1.0 architecture:
+The documentation reflects the DexterLab v1.3.0 architecture:
 
 ```text
 Parser / Master

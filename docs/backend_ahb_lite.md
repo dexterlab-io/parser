@@ -10,6 +10,7 @@ Supported operations include:
 - Multi-beat transfers
 - FIFO transactions
 - WRAP address generation
+- Native AHB address/data pipelining
 - Timeout detection
 - Protocol validation
 - Error propagation
@@ -62,6 +63,26 @@ flowchart LR
 The parser remains bus-independent.
 
 The backend performs protocol translation.
+
+---
+
+## Native AHB Pipeline Model
+
+Version 1.1.0 models native AHB pipelining through explicit separation of:
+
+```text
+Address Phase
+Data Phase
+```
+
+The backend internally tracks:
+
+- Address-phase address
+- Address-phase beat index
+- Data-phase address
+- Data-phase beat index
+
+This architecture allows correct multi-beat execution, accurate timeout reporting, beat-level diagnostics, and protocol-compliant AHB timing behavior.
 
 ---
 
@@ -212,6 +233,8 @@ The backend therefore:
 
 The slave is not informed of burst length or burst type.
 
+The backend maintains complete internal burst information and generates all required addresses locally before presenting them to the AHB-Lite slave.
+
 ---
 
 # 9. Address Generation
@@ -230,7 +253,9 @@ addr + 3*size
 
 Wrap address computation is performed entirely inside the backend.
 
-The slave only observes the generated addresses.
+The backend supports WRAP4, WRAP8 and WRAP16 semantics through local address generation.
+
+The slave only observes the generated addresses and does not require any knowledge of burst type or wrap configuration.
 
 ---
 
@@ -298,8 +323,8 @@ Additional parser-side errors include:
 Error reports include:
 
 - code
-- address
-- beat index
+- failing data-phase address
+- failing beat index
 - command ID
 
 ---
@@ -349,6 +374,9 @@ Validated through complete regression suites including:
 - Poll tests
 - Dump tests
 - AHB-LITE error tests
+- Timeout validation
+- Beat-level error injection
+- Address-phase / data-phase pipeline validation
 
 Reference result:
 
@@ -367,6 +395,7 @@ The AHB-LITE backend:
 - Converts parser commands into AHB-LITE transactions
 - Supports SINGLE and multi-beat transfers
 - Supports WRAP address generation
+- Implements explicit address/data phase pipelining
 - Operates without HBURST
 - Handles wait states and timeouts
 - Propagates bus errors

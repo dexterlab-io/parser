@@ -40,7 +40,8 @@ Supported command families include:
 The backend is responsible for:
 
 - AHB transaction generation
-- Address sequencing
+- Address-phase tracking
+- Data-phase tracking
 - Burst tracking
 - Wrap address generation
 - Wait-state management
@@ -68,6 +69,25 @@ flowchart LR
 The parser generates protocol-independent commands.
 
 The backend translates those commands into AHB-FULL transactions.
+
+---
+
+## Native AHB Pipeline Model
+ 
+Version 1.1.0 models native AHB pipelining through explicit separation of:
+ 
+```text
+Address Phase
+Data Phase
+The backend internally tracks:
+
+Address-phase address
+Address-phase beat index
+Data-phase address
+Data-phase beat index
+```
+
+This architecture allows accurate timeout reporting, beat-level diagnostics, protocol-compliant HTRANS generation, and correct multi-beat transaction handling.
 
 ---
 
@@ -126,6 +146,7 @@ RD_RESP
 
 ERR_DRAIN
 ```
+The FSM controls transaction flow, while dedicated internal processes track AHB address and data pipeline progress independently.
 
 State purposes:
 
@@ -197,6 +218,9 @@ Beat 1 -> SEQ
 Beat 2 -> SEQ
 Beat 3 -> SEQ
 ```
+For multi-beat bursts, HTRANS generation follows the address phase and is independent from data-phase completion.
+
+This reflects native AHB pipelined operation where address and data phases overlap.
 
 ---
 
@@ -341,8 +365,8 @@ AHB_FULL WSTRB_ERR
 Error information includes:
 
 - error code
-- address
-- beat index
+- failing data-phase address
+- failing beat index
 - command ID
 
 ---
@@ -396,6 +420,9 @@ Validated through complete regression suites:
 - Poll
 - Dump
 - AHB error injection
+- Timeout validation
+- Beat-level error injection
+- Address-phase / data-phase pipeline validation
 
 Reference result:
 
@@ -413,7 +440,8 @@ The AHB-FULL backend:
 
 - Converts parser commands into AHB-FULL transactions
 - Supports SINGLE, BURST, WRAP and FIFO operations
-- Generates correct HTRANS and HBURST sequences
+- Generates protocol-compliant HTRANS and HBURST sequences
+- Implements explicit address/data phase pipelining
 - Handles wait states and timeouts
 - Detects and reports bus and protocol errors
 - Implements a unified three-phase response pipeline

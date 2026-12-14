@@ -21,6 +21,8 @@ The backend supports:
 - 4KB boundary validation
 - Timeout detection
 - Error propagation
+- AWREGION propagation
+- ARREGION propagation
 
 The backend is intended for simulation and verification environments and acts as the reference implementation for AXI-based parser integration.
 
@@ -103,6 +105,7 @@ flowchart LR
 - AWLOCK
 - AWREGION
 - AWQOS
+- AWREGION is fully supported by DexterLab v1.3.0 and is propagated from parser commands to the AXI bus interface.
 
 ---
 
@@ -138,6 +141,7 @@ flowchart LR
 - ARLOCK
 - ARREGION
 - ARQOS
+- ARREGION is fully supported by DexterLab v1.3.0 and is propagated from parser commands to the AXI bus interface.
 
 ---
 
@@ -431,6 +435,7 @@ The AXI-FULL backend:
 - Enforces 4KB boundary rule*
 - Handles WSTRB masking
 - Handles*timeout detection
+- Supports AWREGION and ARREGION propagation
 - Detects and re*orts protocol and bus errors
 - Imp*ements the unified DexterLab respo*se architecture
 - Returns structur*d responses through `t_rsp_in`

@@ -1,11 +1,11 @@
-# DexterLab Release Notes — Version 1.1.0
+# DexterLab Release Notes — Version 1.3.0
 
-Release Date: 2026-11-16  
+Release Date: 2026-12-12
 Status: Stable
 
-DexterLab 1.1.0 extends the command parser ecosystem with complete and validated support for AHB-Full and AHB-Lite bus converters.
+DexterLab 1.3.0 introduces major protocol-compliance improvements across the parser ecosystem together with a new AXI-FULL to AHB-FULL bridge.
 
-This release also introduces a simplified and unified internal execution architecture shared across all supported bus protocols, improving maintainability, consistency, and long-term scalability.
+This release focuses on architectural correctness, protocol validation, improved maintainability, and complete alignment across all supported bus converters.
 
 ---
 
@@ -34,111 +34,149 @@ The same parser interface is used across all supported bus protocols.
 
 ---
 
-# 2. What's New in Version 1.1.0
+# 2. What's New in Version 1.3.0
 
-### ✔ Complete AHB-Full Support
+### ✔ AXI Region Support
 
-The AHB-Full converter is now fully implemented and validated.
+AXI-Full now provides complete support for:
 
-Features include:
+- AWREGION
+- ARREGION
 
-- SINGLE transfers
-- INCR bursts
-- WRAP bursts
-- FIFO transactions
-- Timeout handling
-- Error propagation
-- Boundary validation
-- Burst validation
-- WSTRB validation
-- Full regression coverage
+Region information can now be propagated through the complete transaction path and verified during simulation.
+
+This closes one of the remaining AXI-Full protocol compliance gaps identified during bridge development.
 
 ---
 
-### ✔ Complete AHB-Lite Support
+### ✔ New AXI-FULL to AHB-FULL Bridge
 
-The AHB-Lite converter is now fully implemented and validated.
+Version 1.3.0 introduces the first public release of the AXI-FULL to AHB-FULL bridge.
 
 Features include:
 
-- SINGLE transfers
+- AXI-FULL write transactions
+- AXI-FULL read transactions
+- Single-beat transfers
 - Multi-beat transfers
-- Internal burst sequencing
+- Burst translation
 - Timeout handling
 - Error propagation
-- Boundary validation
-- Burst validation
-- WSTRB validation
-- Full regression coverage
+- Protocol validation
+- Simulation support
+- Complete documentation
 
-The converter maintains the same parser-side semantics while adapting to the simplified AHB-Lite protocol.
-
----
-
-### ✔ Unified Error Architecture
-
-Error reporting is now standardized across all supported bus protocols.
-
-Supported categories include:
-
-- Protocol errors
-- Timeout errors
-- Boundary violations
-- Invalid burst configurations
-- Invalid write strobes
-- Bus response errors
-
-Dedicated error-code ranges are available for:
-
-- AXI-Full
-- AXI-Lite
-- AHB-Full
-- AHB-Lite
+The bridge serves as the foundation for future heterogeneous bus interoperability inside the DexterLab ecosystem.
 
 ---
 
-### ✔ Unified Response Pipeline
+### ✔ AHB Pipeline Compliance Update
 
-The parser now uses a consistent response model across all converters:
+AHB-Full and AHB-Lite converters were redesigned to correctly model the separation between:
 
 ```text
-Phase 1
-  Command execution
-
-Phase 2
-  Response publication
-
-Phase 3
-  Parser ready
+Address Phase
+Data Phase
 ```
 
-This model is used by:
+The previous implementation used a simplified internal model.
 
-- AXI-Full
-- AXI-Lite
-- AHB-Full
-- AHB-Lite
+Version 1.3.0 introduces:
+
+- Dedicated address-phase tracking
+- Dedicated data-phase tracking
+- Proper pipeline handling
+- Beat-level transaction tracking
+- Improved waveform visibility
+- Improved protocol compliance
 
 ---
 
-### ✔ Simplified FSM Architecture
+### ✔ Refactored AHB Architecture
 
-The AHB converters were refactored and simplified:
+AHB-Full and AHB-Lite converters now use dedicated internal processes:
 
 ```text
-IDLE
-WR_ADDR
-WR_DATA
-WR_RESP
-
-RD_ADDR
-RD_DATA
-RD_RESP
-
-ERR_DRAIN
+cmd_latch_proc
+addr_phase_proc
+data_phase_proc
+rd_capture_proc
 ```
 
-The previous dedicated error-response states were removed and replaced by a unified response architecture.
+Benefits include:
+
+- Improved readability
+- Improved maintainability
+- Easier debugging
+- Cleaner ownership of internal signals
+- Reduced architectural ambiguity
+
+---
+
+### ✔ Improved Error Reporting
+
+Error reporting was enhanced across the ecosystem.
+
+Improvements include:
+
+- Beat-level error identification
+- Accurate failing address reporting
+- Improved timeout diagnostics
+- Improved burst diagnostics
+
+Reported information now consistently includes:
+
+- Error code
+- Error address
+- Error beat index
+- Transaction identifier
+
+---
+
+### ✔ Improved Burst Validation
+
+Burst validation logic was revised and aligned across all backends.
+
+Supported wrapping bursts remain:
+
+- WRAP4
+- WRAP8
+- WRAP16
+
+Unsupported wrapping bursts now generate explicit validation errors.
+
+Examples:
+
+```text
+WRAP2
+WRAP32
+WRAP64
+WRAP128
+WRAP256
+```
+
+Result:
+
+```text
+BURST_ERR
+```
+
+This behavior avoids ambiguous protocol execution and provides deterministic diagnostics.
+
+---
+
+### ✔ AHB-Lite Simplification
+
+AHB-Lite now uses a cleaner implementation based on the updated AHB-Full architecture.
+
+The AHB-Lite slave model was simplified by removing fixed-length burst prediction and automatic address generation.
+
+Benefits include:
+
+- Simpler implementation
+- Easier maintenance
+- Better alignment with parser-generated addresses
+- Consistent behavior across all transfer types
 
 ---
 
@@ -159,6 +197,10 @@ The previous dedicated error-response states were removed and replaced by a unif
 - AHB-Full
 - AHB-Lite
 
+### Bus Bridge
+
+- AXI-FULL to AHB-FULL Bridge
+
 ### Reference Slaves
 
 - RAM model
@@ -176,7 +218,7 @@ The previous dedicated error-response states were removed and replaced by a unif
 
 # 4. Regression Validation
 
-Version 1.1.0 has been validated with complete regression coverage.
+Version 1.3.0 has been validated using complete regression coverage.
 
 Validated areas include:
 
@@ -190,6 +232,9 @@ Validated areas include:
 - Dump operations
 - AXI converters
 - AHB converters
+- AXI region support
+- Bridge functionality
+- Timeout handling
 - Error injection
 
 Reference result:
@@ -211,7 +256,11 @@ Current supported bus protocols:
 - AHB-Full
 - AHB-Lite
 
-All protocols share the same parser interface and command format.
+Additional supported infrastructure:
+
+- AXI-FULL → AHB-FULL Bridge
+
+All protocols continue to share the same parser interface and command format.
 
 ---
 
@@ -226,7 +275,7 @@ t_cmd_out
 t_rsp_in
 ```
 
-and connect the desired bus converter.
+and connect the desired converter or bridge.
 
 ---
 
@@ -271,20 +320,24 @@ These items remain candidates for future releases.
 
 # 8. Summary
 
-DexterLab 1.1.0 delivers:
+DexterLab 1.3.0 delivers:
 
 - Stable parser architecture
+- AXI Region support
 - AXI-Full support
 - AXI-Lite support
-- AHB-Full support
-- AHB-Lite support
-- Unified response architecture
-- Unified error model
+- AHB-Full protocol-compliant pipeline
+- AHB-Lite protocol-compliant pipeline
+- AXI-FULL → AHB-FULL Bridge
+- Improved error reporting
+- Improved timeout handling
+- Improved burst validation
+- Unified architecture across converters
 - Complete documentation
 - Automated regression environments
 - Fully validated release
 
-This release establishes the common architectural foundation for all currently supported bus protocols and serves as the baseline for future protocol and backend expansions.
+This release represents a major architectural refinement of the DexterLab ecosystem and establishes the baseline for future bridge, protocol, and reusable IP developments.
 
 ---
 

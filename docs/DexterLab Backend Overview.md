@@ -4,14 +4,16 @@ The DexterLab backend layer is responsible for converting high-level parser comm
 
 Each backend implements a specific bus protocol while preserving the unified DexterLab command interface.
 
-Supported backend families include:
+Supported backend and bridge families include:
 
 - Generic
 - AXI-FULL
 - AXI-LITE
 - AHB-FULL
 - AHB-LITE
+- AXI-FULL → AHB-FULL Bridge
 - TileLink
+
 
 Backends are the final stage of the command execution pipeline:
 
@@ -192,12 +194,15 @@ A complete AHB implementation supporting burst-oriented operation.
 - Timeout detection
 - Wait-state handling
 - Detailed error reporting
+- Native AHB address/data phase pipelining
+- Beat-level error reporting
 
 ### Characteristics
 
 - Deterministic timing
 - Burst-aware slave support
 - Explicit burst-length signalling
+- Explicit address-phase / data-phase separation
 
 ### Typical Use Cases
 
@@ -220,6 +225,7 @@ A simplified AHB implementation that preserves the complete parser transaction m
 - Wait-state support
 - Timeout detection
 - Error reporting
+- Native AHB address/data phase pipelining
 
 ### Characteristics
 
@@ -228,17 +234,7 @@ A simplified AHB implementation that preserves the complete parser transaction m
 - No SPLIT responses
 - Burst execution managed internally by the backend
 
-The backend generates:
-
-```text
-NONSEQ
-SEQ
-SEQ
-SEQ
-...
-```
-
-sequences and computes burst addresses without relying on HBURST signalling.
+The backend generates protocol-compliant AHB address and data pipeline activity while performing burst tracking and wrap address generation internally.
 
 ### Typical Use Cases
 
@@ -249,7 +245,30 @@ sequences and computes burst addresses without relying on HBURST signalling.
 
 ---
 
-## 3.6 TileLink Bridge (`tilelink_bridge`)
+## 3.6 AXI-FULL → AHB-FULL Bridge
+
+The bridge translates AXI-FULL transactions into native AHB-FULL transactions while preserving transaction semantics and error reporting.
+
+### Features
+
+- AXI-FULL write channel support
+- AXI-FULL read channel support
+- Burst translation
+- Protocol validation
+- Timeout handling
+- Error propagation
+- AXI to AHB response mapping
+
+### Typical Use Cases
+
+- Mixed AXI/AHB systems
+- Legacy AHB peripheral integration
+- Verification environments
+- Bus interoperability testing
+
+---
+
+## 3.7 TileLink Bridge (`tilelink_bridge`)
 
 The TileLink bridge converts TileLink transactions into the DexterLab parser command model.
 
@@ -356,6 +375,7 @@ Possible custom backends include:
 | AHB-FULL | ✔ | ✔ | ✔ | ✘ | ✘ | Deterministic systems |
 | AHB-LITE | ✔ | ✔ | ✔ | ✘ | ✘ | Embedded systems |
 | TileLink Bridge | ✔ | ✔ | ✘ | ✔ | ✔ | RISC-V systems |
+| AXI→AHB Bridge | ✔ | ✔ | ✔ | ✔ | ✔ | Mixed-bus systems |
 
 ### Notes
 
@@ -375,7 +395,7 @@ DexterLab backends:
 - Convert parser commands into bus transactions
 - Preserve a common parser interface
 - Share a common response architecture
-- Support AXI, AHB, TileLink and Generic execution models
+- Support AXI, AHB, Bridge, TileLink and Generic execution models
 - Handle protocol-specific validation
 - Detect and report errors
 - Support timeout management
